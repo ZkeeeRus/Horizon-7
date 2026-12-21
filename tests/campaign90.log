@@ -1,0 +1,16 @@
+HORIZON7_READY 28 28 touch: false
+211 [ 'body', 'root', 'frameBox', 'gameCanvas' ]
+prologue 23.983333333333334 map [ false, false, false, false ]
+Express 124.5 map [ true, false, false, false ]
+Mine 283.98333333333335 map [ true, true, false, false ]
+Box 322.75 soccer2 [ true, true, false, false ]
+football score [ 3, 1 ]
+Football 345.6333333333333 map [ true, true, true, false ]
+race 0 ФИНИШ! · 1 место
+race 1 ФИНИШ! · 1 место
+race 2 ФИНИШ! · 1 место
+Race 616.45 map [ true, true, true, true ]
+GIFT & EPILOGUE 681.3 map [ true, true, true, true ]
+CAMPAIGN PASS
+HORIZON7_READY 28 28 touch: false
+SAVE RELOAD PASS

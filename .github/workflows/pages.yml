@@ -29,6 +29,7 @@ jobs:
           node qa.cjs --campaign
           node qa.cjs --input
           node qa.cjs --rework
+          node qa.cjs --rework90
           node qa.cjs
       - name: Browser regression
         run: |

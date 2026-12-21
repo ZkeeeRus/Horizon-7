@@ -78,7 +78,7 @@ function validStop64(i,d){
  if(!d||typeof d!=='object')return false;
  const ints=(a,min,max)=>Number.isInteger(a)&&a>=min&&a<=max;
  if(i===0)return ints(d.sector,0,4)&&Array.isArray(d.coins)&&d.coins.every(n=>ints(n,0,100000));
- if(i===1)return ints(d.room,0,3)&&Array.isArray(d.objects)&&d.objects.length===caveRooms4[d.room].objects.length&&d.objects.every(o=>o&&typeof o.done==='boolean'&&Number.isFinite(o.hp))&&['wood','stone','crystal','runes'].every(k=>Number.isFinite(d[k]))&&typeof d.pick==='boolean'&&typeof d.bridge==='boolean';
+ if(i===1)return ints(d.room,0,3)&&Array.isArray(d.objects)&&d.objects.length<=[8,5,9,2][d.room]&&d.objects.length>=[7,5,5,2][d.room]&&d.objects.every(o=>o&&typeof o.done==='boolean'&&Number.isFinite(o.hp))&&['wood','stone','crystal','runes'].every(k=>Number.isFinite(d[k]))&&typeof d.pick==='boolean'&&typeof d.bridge==='boolean';
  if(i===2)return d.football===true?(!d.score||(Array.isArray(d.score)&&d.score.length===2&&d.score.every(n=>ints(n,0,3))&&Number.isFinite(d.time))):ints(d.round,0,2);
  if(i===3)return ints(d.stage,0,2)&&(!d.grid||(d.grid.stage===d.stage&&['z','lane','speed','nitro','elapsed'].every(k=>Number.isFinite(d.grid[k]))&&Array.isArray(d.grid.ais)&&Array.isArray(d.grid.pickups)));
  if(i===4)return d.gift===true||ints(d.phase,0,2);

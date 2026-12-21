@@ -26,7 +26,7 @@ const joins80=[
  [[819,520],[839,555],19]
 ];
 function joinFloor80(x,y){return joins80.some(([a,b,r])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r;});}
-function floor54(x,y){const q=G54(x,y);if(!poly54.some(p=>inside54(q.x,q.y,p))&&!joinFloor80(q.x,q.y))return false;
+function floor54(x,y){if(x>=1185&&x<=1900&&((x<=1455&&Math.abs(y-(476+(x-1185)*.05))<=25)||((x-1665)/232)**2+((y-500)/68)**2<=1))return true;const q=G54(x,y);if(!poly54.some(p=>inside54(q.x,q.y,p))&&!joinFloor80(q.x,q.y))return false;
  // Only the pedestal footprint is solid, not the height of the sprite, nor its glow.
  if(((q.x-820)/108)**2+((q.y-420)/29)**2<1)return false;
  return true;
@@ -40,7 +40,7 @@ const points54=[[820,510],[680,465],[699,406],[720,382],[820,379],[922,382],[949
 junctions5.splice(0,junctions5.length,...points54.map((v,i)=>({id:40+i,...P54(...v)})));
 graph5.splice(0,graph5.length,...hubNodes5,...junctions5,football54);
 edges5.splice(0,edges5.length);
-const grid54=8,cols54=Math.floor(1280/grid54)+1,rows54=Math.floor(720/grid54)+1;
+const grid54=8,cols54=Math.floor(1920/grid54)+1,rows54=Math.floor(720/grid54)+1;
 const cells54=new Uint8Array(cols54*rows54);
 for(let y=0;y<rows54;y++)for(let x=0;x<cols54;x++)cells54[y*cols54+x]=floor54(x*grid54,y*grid54)?1:0;
 function line54(a,b){const d=Math.hypot(a.x-b.x,a.y-b.y),n=Math.max(1,Math.ceil(d/3));for(let i=0;i<=n;i++)if(!floor54(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true;}
@@ -57,7 +57,7 @@ function path54(from,target){const a=snap54(from),b=snap54(target);if(!a||!b)ret
 }
 function nearNodes54(){return [...hubNodes5,...(saveState.cores[2]?[football54]:[])];}
 hubNear5=function(){return nearNodes54().map(n=>({n,d:Math.hypot(n.x-H5.x,(n.y-H5.y)*1.25)})).filter(o=>o.d<36).sort((a,b)=>a.d-b.d)[0]?.n;};
-walkTo5=function(dest){const path=path54(H5,dest);if(!path)return false;H5.path=path;H5.dest=dest.id===26||dest.id<8?dest:null;H5.target=null;return true;};
+walkTo5=function(dest){const path=path54(H5,dest);if(!path)return false;H5.path=path;H5.dest=dest.id===26||dest.id<8||dest.id>=80?dest:null;H5.target=null;return true;};
 const hitRegions54=[ [0,35,22,510,290],[1,1095,16,1610,269],[2,1280,326,1640,643],[3,15,377,390,649],[4,732,258,916,454],[5,639,625,1098,857] ];
 hubClick5=function(pt){const q=G54(pt.x,pt.y);let target=null;
  // Floor clicks mean movement. Building clicks or a small label deliberately select an interaction.
@@ -100,7 +100,7 @@ renderMapScene=function(){if(!ready53('hub_art'))return mapBase53();ctx.drawImag
 // Never alternate between frames of different headings; mirror a single reference direction instead.
 function isoDirection54(heading,walk){
  const angle=Math.atan2(heading.y,Math.abs(heading.x));const row=angle>Math.PI*3/8?0:angle>Math.PI/8?1:angle>-Math.PI/8?2:angle>-Math.PI*3/8?3:4;
- const sequence=[1,2,3,2],col=walk?sequence[Math.floor(worldTime*9)%4]:0;
+ const sequence=[1,0,2,0],col=walk?sequence[Math.floor(worldTime*9)%4]:0;
  return {key:'hero_walk80',row,col,flip:heading.x<-.001};
 }
 isoHero53=function(x,y,h,heading,walk,kind='hub'){
