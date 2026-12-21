@@ -1,0 +1,16 @@
+Prologue {'count': 3, 'ready': True}
+Portal {'scene': 'map', 'saved': True}
+Reload hub True
+Shop gate {'shop': False, 'shoes': False}
+Pause True
+Cave progression {'results': [True, True, True, True], 'pick': True, 'room1': 1, 'gems': 2, 'bridge': True, 'room2': 2, 'runes': 3, 'room3': 3}
+Golem defeat {'ended': True, 'hp': 0}
+Golem retry True
+Runner defeat {'ended': True, 'hp': 0}
+Runner retry True
+Soccer {'noKick': True, 'noDribble': True, 'score': [1, 0]}
+Race stability {'lane': -0.5179043475396202, 'dist': 4719.40741705187, 'nitro': 0}
+Boss shield {'shield': 1.35, 'cd': 2.2}
+Box impact frame {'noEarly': True, 'hit': True}
+Boss carry {'picked': True, 'delivered': True}
+JS errors: []

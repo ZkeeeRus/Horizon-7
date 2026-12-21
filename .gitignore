@@ -1,0 +1,8 @@
+/build/
+/node_modules/
+/previews/
+*.png
+__pycache__/
+assets/originals/
+assets/reference_library/
+.env
