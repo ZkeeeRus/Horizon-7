@@ -19,7 +19,14 @@ const poly54=[
  [[754,516],[891,516],[898,553],[916,601],[908,625],[872,635],[817,635],[789,623],[785,602],[800,570],[795,547]],
 ];
 function inside54(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-function floor54(x,y){const q=G54(x,y);if(!poly54.some(p=>inside54(q.x,q.y,p)))return false;
+// Narrow overlapping landing joins, authored in the same coordinates as the bridge art.
+const joins80=[
+ [[502,390],[546,412],18],[[1038,415],[1091,357],17],
+ [[618,496],[544,504],18],[[635,507],[710,515],19],[[710,515],[791,526],17],[[1034,503],[1110,504],18],[[966,512],[1038,507],18],[[896,525],[966,512],17],
+ [[819,520],[839,555],19]
+];
+function joinFloor80(x,y){return joins80.some(([a,b,r])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r;});}
+function floor54(x,y){const q=G54(x,y);if(!poly54.some(p=>inside54(q.x,q.y,p))&&!joinFloor80(q.x,q.y))return false;
  // Only the pedestal footprint is solid, not the height of the sprite, nor its glow.
  if(((q.x-820)/108)**2+((q.y-420)/29)**2<1)return false;
  return true;
@@ -59,8 +66,23 @@ hubClick5=function(pt){const q=G54(pt.x,pt.y);let target=null;
  if(target){if(Math.hypot(target.x-H5.x,target.y-H5.y)<32){H5.path=[];H5.dest=null;hubInteract5(target);}else walkTo5(target);return;}
  const point=snap54(pt,46);if(point){const path=path54(H5,point);if(path){H5.path=path;H5.dest=null;}}
 };
+// Manual navigation: no target or waypoint queue. Slide along the actual floor edge
+// using short angular sweeps; diagonal input and cardinal input share one speed.
+function manualHubStep80(dx,dy,distance){
+ const angle=Math.atan2(dy,dx);let best=null;
+ for(const delta of [0,12,-12,24,-24,36,-36,48,-48,60,-60,72,-72,83,-83]){
+  const a=angle+delta*Math.PI/180,vx=Math.cos(a),vy=Math.sin(a),x=H5.x+vx*distance,y=H5.y+vy*distance;
+  if(!line54(H5,{x,y}))continue;
+  // Favor the requested direction, but gently steer away from a dead-end edge.
+  let clear=0;for(let i=1;i<=4;i++){if(!floor54(x+vx*distance*i,y+vy*distance*i))break;clear++;}
+  const score=Math.cos(delta*Math.PI/180)*1.2+clear*.065;
+  if(!best||score>best.score)best={x,y,score};
+ }
+ if(best){H5.x=best.x;H5.y=best.y;return true;}
+ return false;
+}
 updateHub=function(dt){let x=H5.x,y=H5.y;let dx=moveX(),dy=moveY();const speed=205;
- if(dx||dy){H5.path=[];H5.dest=null;const m=Math.hypot(dx,dy)||1;const vx=dx/m*speed*dt,vy=dy/m*speed*.80*dt;const steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)/3));for(let i=0;i<steps;i++){let px=vx/steps,py=vy/steps;if(floor54(H5.x+px,H5.y+py)){H5.x+=px;H5.y+=py;}else{if(floor54(H5.x+px,H5.y))H5.x+=px;if(floor54(H5.x,H5.y+py))H5.y+=py;}}}
+ if(dx||dy){H5.path=[];H5.dest=null;const amount=speed*dt,steps=Math.max(1,Math.ceil(amount/2.6));for(let i=0;i<steps;i++)manualHubStep80(dx,dy,amount/steps);}
  else if(H5.path?.length){let remain=speed*dt;while(remain>0&&H5.path.length){const p=H5.path[0],vx=p.x-H5.x,vy=p.y-H5.y,d=Math.hypot(vx,vy);if(d<=remain){H5.x=p.x;H5.y=p.y;H5.path.shift();remain-=d;}else{H5.x+=vx/d*remain;H5.y+=vy/d*remain;remain=0;}}if(!H5.path.length&&H5.dest){let dest=H5.dest;H5.dest=null;hubInteract5(dest);}}
  const ax=H5.x-x,ay=H5.y-y;H5.walk=Math.hypot(ax,ay)>.02;hubHeading53=heading53(ax,ay,hubHeading53);if(Math.abs(ax)>.01)H5.dir=Math.sign(ax);
 };
@@ -76,10 +98,17 @@ renderMapScene=function(){if(!ready53('hub_art'))return mapBase53();ctx.drawImag
 };
 // Correct orientation: the atlas contains rear/side views, not a full eight-direction walk cycle.
 // Never alternate between frames of different headings; mirror a single reference direction instead.
-function isoDirection54(heading,walk){const dx=heading.x,dy=heading.y,angle=Math.atan2(dy,dx);if(dy<0&&Math.abs(dx)<Math.abs(dy)*.55)return {key:walk&&Math.floor(worldTime*9)%2?'iso_n1':'iso_n0',flip:false};if(dy<0&&Math.abs(dx)>0)return {key:'iso_ne',flip:dx<0};if(Math.abs(dx)>Math.abs(dy)*.70)return {key:'iso_se',flip:dx<0};return {key:null,flip:dx<0};}
-isoHero53=function(x,y,h,heading,walk,kind='hub'){const a=isoDirection54(heading,walk);const bob=walk?Math.sin(worldTime*13)*1.5:0;if(a.key&&ready53(a.key)){drawContactShadow(x,y,20*h/93,7*h/93,.5);costume53(()=>foot53(a.key,x,y+bob,h,a.flip));return;}
- // The front-facing original character is retained for south; no rear frame in that direction.
- poseBase53(walk?'r'+Math.floor(worldTime*9)%6:'idle',x,y+bob,h*1.35,a.flip?-1:1,1,1,0,true);
+function isoDirection54(heading,walk){
+ const angle=Math.atan2(heading.y,Math.abs(heading.x));const row=angle>Math.PI*3/8?0:angle>Math.PI/8?1:angle>-Math.PI/8?2:angle>-Math.PI*3/8?3:4;
+ const sequence=[1,2,3,2],col=walk?sequence[Math.floor(worldTime*9)%4]:0;
+ return {key:'hero_walk80',row,col,flip:heading.x<-.001};
+}
+isoHero53=function(x,y,h,heading,walk,kind='hub'){
+ const a=isoDirection54(heading,walk);
+ if(!ready53(a.key)){poseBase53('idle',x,y,h,a.flip?-1:1);return;}
+ const im=art53[a.key],scale=h/248;
+ drawContactShadow(x,y,20*h/93,6*h/93,.46);
+ costume53(()=>{ctx.translate(x,y);if(a.flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,a.col*180,a.row*270,180,270,-90*scale,-261*scale,180*scale,270*scale);});
 };
 // Capture the interaction direction even when the keyboard movement is stopped.
 const oldCaveUse54=caveUse4;caveUse4=function(o){if(!o||C.ended||C.attack>.04)return;const p=caveIso4(C.u,C.v),q=caveIso4(o.u,o.v);caveHeading53=heading53(q.x-p.x,q.y-p.y,caveHeading53);oldCaveUse54(o);};

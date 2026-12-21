@@ -24,16 +24,19 @@ s=s[:a]+'raceLandscape64(hz);\n    '+s[b:]
 s=s.replace("if(R.stage!==2)palm(x,a.y,s,hash(o.z)*3);","if(R.stage!==2)racePillar64(x,a.y,s);")
 s=s.replace("ctx.imageSmoothingEnabled=false;ctx.drawImage(roadCanvas", "ctx.imageSmoothingEnabled=true;ctx.drawImage(roadCanvas")
 s=s.replace("ctx.fill();ctx.strokeStyle='#c9a766';ctx.lineWidth=5;","ctx.fill();towerFloor64();ctx.strokeStyle='#c9a766';ctx.lineWidth=5;")
-s=s.replace("function drawSoccer(){backdrop('sky',.45);","function drawSoccer(){arena64();")
+a=s.index("function drawSoccer(){backdrop('sky',.45);")
+b=s.index("pitch56();",a)
+s=s[:a]+"function drawSoccer(){arena64();soccerPitch80();"+s[b:]
+s=s.replace("drawBoss=function(){backdrop('map',.34);","drawBoss=function(){towerBackground80();")
 s=s.replace('ctx.fillRect(0, 472, VIEW_W, VIEW_H - 472);','ctx.fillRect(0, 472, VIEW_W, VIEW_H - 472);roomTexture64();',1)
 s=s.replace('    // Solid 3D Perspective Wooden Desk','    roomDetails64();\n    // Solid 3D Perspective Wooden Desk',1)
 art_data={f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (p.parent/'assets/processed/art52').glob('*.webp')}
 art53_data={f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in [* (p.parent/'assets/processed/art53').glob('*.webp'), * (p.parent/'assets/environments').glob('*.webp')]}
 journey=(p/'journey.js').read_text(); va=journey.index(" const g=ctx.createLinearGradient(0,244"); vb=journey.index(' for(let i=6;i>0;i--)',va); journey=journey[:va]+" runnerLandscape64();\n"+journey[vb:]
 hub=(p/'hub54.js').read_text().replace("ctx.drawImage(art53.hub_art,0,0,1280,720);","ctx.drawImage(art53.hub_art,0,0,1280,720);hubDawn64();").replace("'Дальше: '+n.name","saveState.finaleOpened?'Свободное путешествие':'Дальше: '+n.name").replace("const active=n.id===next;","const active=n.id===next&&!saveState.finaleOpened;")
-art_code='const ART52_DATA='+json.dumps(art_data,separators=(',',':'))+';\n'+(p/'art52.js').read_text()+'\nconst ART53_DATA='+json.dumps(art53_data,separators=(',',':'))+';\n'+(p/'art53.js').read_text()+'\n'+hub+'\n'+(p/'qa55.js').read_text()+'\n'+journey+'\n'+(p/'demo61.js').read_text()+'\n'+(p/'demo62.js').read_text()+'\n'+(p/'demo63.js').read_text()+'\n'+(p/'demo64.js').read_text()
+art_code='const ART52_DATA='+json.dumps(art_data,separators=(',',':'))+';\n'+(p/'art52.js').read_text()+'\nconst ART53_DATA='+json.dumps(art53_data,separators=(',',':'))+';\n'+(p/'art53.js').read_text()+'\n'+hub+'\n'+(p/'qa55.js').read_text()+'\n'+journey+'\n'+(p/'demo61.js').read_text()+'\n'+(p/'demo62.js').read_text()+'\n'+(p/'demo63.js').read_text()+'\n'+(p/'demo64.js').read_text()+'\n'+(p/'rework80.js').read_text()
 worlds=(p/'worlds.js').read_text(); a=worlds.index("backdrop('sky',.08);ctx.save();ctx.translate"); b=worlds.index("for(let j=0;j<4;j++){ctx.strokeStyle",a); worlds=worlds[:a]+"arena64();ctx.save();ctx.translate(Math.sin(worldTime*90)*B.shake,0);arenaFloor64();"+worlds[b:]; s=s.replace('  renderReady = true;', '\n'.join(worlds if x=='worlds.js' else (p/x).read_text() for x in ['core.js','race.js','worlds.js','runner_sprites.js','runner.js','polish.js'])+'\n'+art_code+'\n  renderReady = true;')
-s=s.replace("document.title='Лео и Седьмой Горизонт · Глава первая'", "document.title='Лео и Седьмой Горизонт · 0.7.0'")
+s=s.replace("document.title='Лео и Седьмой Горизонт · Глава первая'", "document.title='Лео и Седьмой Горизонт · 0.8.0'")
 # Keep a separate developer entry point, accessible only in that build.
 if '--test' in sys.argv:
     s=s.replace('leo_horizon7_story','qa60_horizon7_story')

@@ -21,6 +21,7 @@ async function main(){
  await Promise.all(images.map(i=>i.decode()));
  console.log(images.length,Object.keys(dom).slice(0,4));
  const tick=(n=1)=>{for(let i=0;i<n;i++)h.tick(1/60)};
+ if(process.argv.includes('--rework')){await eval('(async()=>{'+fs.readFileSync('tests/rework80.cjs','utf8')+'})()');return;}
  if(process.argv.includes('--input')){await eval('(async()=>{'+fs.readFileSync('tests/input.cjs','utf8')+'})()');return;}
  if(process.argv.includes('--campaign')){await eval('(async()=>{'+fs.readFileSync('tests/campaign.cjs','utf8')+'})()');return;}
  for(let scene of ['seal','map','cave2','soccer2','boss2','race2','box2','subway3d']){
